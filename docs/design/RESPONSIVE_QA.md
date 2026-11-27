@@ -1,0 +1,11 @@
+# Release verification
+- [ ] Compile iPhone scheme and run tests on macOS
+- [ ] Implement missing Today, Prepare, standalone Rituals and Insights flows
+- [ ] Implement adaptive navigation and layout in all views
+- [ ] Validate iPad target and multitasking before enabling distribution
+- [ ] Integrate original media and verify crop/contrast
+- [ ] Audit free-tier policy tests and callers
+- [ ] Verify timer lifecycle, persistence, accessibility and offline use
+- [ ] Add website source and responsive media integration; test Safari
+- [ ] Verify final screenshots and rights for any external photos
+- [ ] Defer Plus/Pro purchase flow until premium features ready
