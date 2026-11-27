@@ -9,3 +9,6 @@ Active V1 source of truth: [delivery plan](V1_PLAN.md), [creative direction](DES
 ## Commercial roadmap (proposed)
 
 [Monetisation](MONETISATION_PLAN.md) · [Plus roadmap](PLUS_ROADMAP.md) · [Pro roadmap](PRO_ROADMAP.md). Core V1 remains local-first; paid expansion follows validation.
+
+## Canonical V2 visual direction
+[Visual baseline](VISUAL_BASELINE_V2.md) · [Screen specifications](SCREEN_SPECIFICATIONS.md) · [Implementation gates](IMPLEMENTATION_GATES_V2.md). These supersede conflicting earlier visual/navigation details. Functional requirements and commercial roadmap remain active.

@@ -1,3 +1,3 @@
-# 04 — Hydrate
-
-Product owner approved the visual concept. Mineral-blue mountain lake, crystalline droplet, luminous halo and ripples, cream editorial heading, adjustable 250 ml illustrative amount, Log water primary action and Skip for now. Persist actual selected amount locally once per action; allow skipping without penalty. Validate contrast, touch targets and VoiceOver. Favorite control provisional. Original PNG pending binary upload to ../mockups/04-hydrate.png. Next: Reflection.
+# Hydrate — V2
+Canonical visual direction from latest owner-approved eight-screen board. Blue lake, water progress ring, 250/500/750 ml shortcuts. Actual daily total and editable optional goal; log once, undo and skip.
+Apply shared design system, contrast, VoiceOver, Dynamic Type, safe areas and reduced motion. Mockup values illustrative. Board binary pending; implementation and validation pending.

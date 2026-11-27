@@ -1,3 +1,3 @@
-# 05 — Reflect
-
-Product owner approved the visual concept. Dusty lavender and plum twilight landscape, flowing silk, cream editorial typography, prompt 'What did you accomplish?', optional mood selector (Great, Good, Okay, Tired, Overwhelmed), translucent journal field, Save reflection and Skip for now. The 280-character limit and favorite control are provisional. No mood preselected in production. Keep entries local and private, preserve drafts during interruptions, accommodate keyboard and Dynamic Type, validate contrast and accessible selection states. Original PNG pending binary upload to ../mockups/05-reflect.png. Next: Preparation.
+# Reflect — V2
+Canonical visual direction from latest owner-approved eight-screen board. Plum sunset, mood row, translucent journal field, cream save pill. No preselected mood; optional text, draft recovery, keyboard and skip.
+Apply shared design system, contrast, VoiceOver, Dynamic Type, safe areas and reduced motion. Mockup values illustrative. Board binary pending; implementation and validation pending.

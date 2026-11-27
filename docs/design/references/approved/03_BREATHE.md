@@ -1,3 +1,3 @@
-# 03 — Breathe
-
-Product owner approved the visual concept. Sage mountain landscape, luminous organic orb, editorial heading, explicit inhale/exhale cue, breath count, waveform, Slower/Pause/Faster controls. Provide comfortable pacing, optional haptics, reduced motion, accessible labels and a clear skip/continue action during the ritual. Favorite control is provisional; avoid requiring a ritual library for V1. Original PNG pending binary upload to ../mockups/03-breathe.png. Next: Hydration.
+# Breathe — V2
+Canonical visual direction from latest owner-approved eight-screen board. Sage mountains, luminous organic orb, inhale/exhale cue and Box/Calm/Sleep choices. Add pause/skip and comfortable pacing; no mandatory holds.
+Apply shared design system, contrast, VoiceOver, Dynamic Type, safe areas and reduced motion. Mockup values illustrative. Board binary pending; implementation and validation pending.

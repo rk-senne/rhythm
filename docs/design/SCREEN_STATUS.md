@@ -1,19 +1,2 @@
-# Screen inventory
-
-| Screen | Status |
-|---|---|
-| Today | Approved concept |
-| Focus | Approved concept |
-| Breathe | Approved concept |
-| Hydrate | Approved concept |
-| Reflect | Approved concept |
-| Prepare | Accepted for planning |
-| Cycle Complete | Accepted for planning; remove XP, add Done |
-| Welcome | Accepted for planning |
-| Onboarding preferences | Planned, mockup pending |
-| Rituals | Planned, mockup pending |
-| Insights / Timeline | Planned, mockup pending |
-| Profile / Settings | Planned, mockup pending |
-| Pause/end/empty/error/permission states | Planned, mockups pending |
-
-All original PNGs pending binary upload. Approval records are not image files. No final accessibility or implementation approval yet.
+# Screen status V2
+Eight core concepts adopted as canonical visual direction: Welcome, Today, Prepare, Focus, Breathe, Hydrate, Reflect, Complete. Individual specs updated to V2. Supporting onboarding, Cycles/Rituals, Insights, Profile/Settings and future Plus/Pro screens planned; visual mockups pending. All binary image uploads remain pending, including latest board. No implementation/build/accessibility verification yet.

@@ -1,3 +1,2 @@
-# Mockup asset manifest
-
-Expected original PNGs (not yet uploaded): rhythm-v1-design-board.png, 01-home.png, 02-focus.png, 03-breathe.png, 04-hydrate.png, 05-reflect.png, 06-prepare.png, 07-complete.png, 08-welcome.png. Original two inspiration screenshots also pending. Store unchanged originals here; production backgrounds must be separate assets. See ../approved/ for concept records.
+# Visual asset manifest
+Canonical latest board: rhythm-v2-eight-screen-board.png (pending binary upload). Earlier board and individual PNGs are historical references, also pending upload. Keep originals unchanged; create separate licensed production backgrounds. Do not use flattened mockups as app UI. Website previews should use V2 board or final screenshots once assets available; website source not updated by this documentation commit.
