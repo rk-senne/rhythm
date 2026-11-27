@@ -1,0 +1,3 @@
+# 02 — Focus
+
+Product owner approved the visual concept on 27 November 2026. Full-bleed warm terracotta portrait with flowing fabric, editorial Focus title, luminous circular timer, intention label, cycle count, Ambient, Pause and End session controls. Hide tab bar during active session. Timer and ring must agree with actual elapsed time; use stable monospaced digits. Back minimizes session without losing progress; confirm early ending. Ambient audio optional. Validate contrast, reduced motion, VoiceOver and touch targets. Original PNG pending binary upload to ../mockups/02-focus.png. Next: Breathing.
