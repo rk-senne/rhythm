@@ -12,6 +12,12 @@ struct TimelineView: View {
                 }
 
                 Section("Today") {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Your rhythm").font(.system(.title, design: .serif))
+                        Text("\(store.cycles.count) recorded cycles").font(.headline)
+                        Text("\(store.cycles.reduce(0) { $0 + $1.duration } / 60) minutes of focus").font(.subheadline)
+                    }
+                    .padding(.vertical, 12)
                     if store.cycles.isEmpty {
                         ContentUnavailableView("No cycles yet", systemImage: "clock", description: Text("Start your first focus session"))
                     } else {
@@ -33,7 +39,8 @@ struct TimelineView: View {
                     }
                 }
             }
-            .navigationTitle("Timeline")
+            .navigationTitle("Cycles")
+            .tint(Color(red: 0.66, green: 0.22, blue: 0.13))
             .onAppear { store.send(.onAppear) }
         }
     }

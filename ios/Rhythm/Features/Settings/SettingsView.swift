@@ -7,6 +7,13 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Image(systemName: "moon").font(.title)
+                        Text("Make it yours.").font(.system(.title, design: .serif))
+                        Text("A rhythm that fits your day.").foregroundStyle(.secondary)
+                    }.padding(.vertical, 12)
+                }
                 Section("Focus") {
                     Picker("Duration", selection: $store.focusDurationMinutes) {
                         Text("45 min").tag(45)
@@ -32,7 +39,8 @@ struct SettingsView: View {
                     }
                 }
             }
-            .navigationTitle("Settings")
+            .navigationTitle("Profile")
+            .tint(Color(red: 0.66, green: 0.22, blue: 0.13))
             .onAppear { store.send(.onAppear) }
         }
     }

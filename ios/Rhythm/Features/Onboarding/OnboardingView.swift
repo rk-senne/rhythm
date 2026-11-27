@@ -5,7 +5,10 @@ struct OnboardingView: View {
     let store: StoreOf<OnboardingFeature>
 
     var body: some View {
-        VStack(spacing: 32) {
+        ZStack {
+            RhythmBackdrop(stage: store.step == .miniCycle ? .eucalyptus : .porcelain)
+            ScrollView {
+            VStack(spacing: 32) {
             Spacer()
 
             switch store.step {
@@ -26,10 +29,14 @@ struct OnboardingView: View {
             Spacer()
 
             Button(continueTitle) { store.send(.nextTapped) }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(RhythmPill())
                 .controlSize(.large)
         }
         .padding(32)
+            .frame(maxWidth: .infinity)
+            .foregroundStyle(.white)
+            }
+        }
         .animation(.easeInOut, value: store.step)
     }
 
@@ -46,14 +53,14 @@ struct OnboardingView: View {
 
     private var welcomeStep: some View {
         VStack(spacing: 16) {
-            Image(systemName: "brain.head.profile")
+            Image(systemName: "moon")
                 .font(.system(size: 64))
-                .foregroundStyle(.indigo)
-            Text("Welcome to Rhythm")
-                .font(.largeTitle.bold())
-            Text("Work in focused cycles aligned with your body's natural rhythm — then reset with a short ritual. Let's try the reset right now.")
+                .foregroundStyle(.white)
+            Text("Find your rhythm.")
+                .font(.system(.largeTitle, design: .serif))
+            Text("Work deeply, recover intentionally. Choose a focus duration that works for you.")
                 .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.opacity(0.85))
         }
     }
 
@@ -61,11 +68,11 @@ struct OnboardingView: View {
     private var miniCycleStep: some View {
         VStack(spacing: 20) {
             Text("Your first reset")
-                .font(.title.bold())
+                .font(.system(.title, design: .serif))
             Text("Follow the circle. Four slow breaths — this is how every cycle ends.")
                 .font(.subheadline)
                 .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.opacity(0.85))
             BreatheView()
                 .frame(maxHeight: 320)
         }
@@ -75,11 +82,11 @@ struct OnboardingView: View {
         VStack(spacing: 16) {
             Image(systemName: "timer")
                 .font(.system(size: 48))
-                .foregroundStyle(.indigo)
+                .foregroundStyle(.white)
             Text("How long do you focus?")
-                .font(.title.bold())
+                .font(.system(.title, design: .serif))
             Text("Pick a cycle length. You can change this any time.")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.opacity(0.85))
                 .multilineTextAlignment(.center)
             Picker("Duration", selection: Binding(
                 get: { store.selectedDuration },
@@ -97,12 +104,12 @@ struct OnboardingView: View {
         VStack(spacing: 16) {
             Image(systemName: "bell.badge")
                 .font(.system(size: 48))
-                .foregroundStyle(.indigo)
+                .foregroundStyle(.white)
             Text("One gentle nudge")
-                .font(.title.bold())
+                .font(.system(.title, design: .serif))
             Text("We'll send a single reminder when it's time to reset — never more. You can skip this.")
                 .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.opacity(0.85))
             Button(store.notificationsGranted ? "Enabled ✓" : "Enable Notifications") {
                 store.send(.requestNotifications)
             }
@@ -115,12 +122,12 @@ struct OnboardingView: View {
         VStack(spacing: 16) {
             Image(systemName: "heart.text.square")
                 .font(.system(size: 48))
-                .foregroundStyle(.indigo)
+                .foregroundStyle(.white)
             Text("Track hydration (optional)")
-                .font(.title.bold())
+                .font(.system(.title, design: .serif))
             Text("Log water to Apple Health during your rituals. Totally optional.")
                 .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.opacity(0.85))
             Button(store.healthKitGranted ? "Connected ✓" : "Connect Health") {
                 store.send(.requestHealthKit)
             }

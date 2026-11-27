@@ -5,25 +5,28 @@ struct PaywallView: View {
     let store: StoreOf<PaywallFeature>
 
     var body: some View {
-        VStack(spacing: 24) {
+        ZStack {
+            RhythmBackdrop(stage: .solstice)
+            ScrollView {
+            VStack(spacing: 24) {
             // Header
             VStack(spacing: 8) {
-                Image(systemName: "crown.fill")
+                Image(systemName: "moon")
                     .font(.system(size: 48))
                     .foregroundStyle(.yellow)
                 Text("Rhythm Pro")
-                    .font(.title.bold())
+                    .font(.system(.title, design: .serif))
                 Text("Unlock the full experience")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.white.opacity(0.85))
             }
             .padding(.top, 40)
 
             // Features
             VStack(alignment: .leading, spacing: 12) {
-                ProFeatureRow(icon: "timer", text: "Custom focus durations")
+                Text("Premium membership").font(.headline)
                 ProFeatureRow(icon: "brain", text: "AI weekly summaries")
                 ProFeatureRow(icon: "calendar", text: "Calendar write-back")
-                ProFeatureRow(icon: "doc.text", text: "Export journals (PDF/JSON)")
+                
             }
             .padding()
 
@@ -40,14 +43,14 @@ struct PaywallView: View {
                                 .font(.headline)
                             Text(pkg.title)
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.white.opacity(0.85))
                         }
                         Spacer()
                         Text(pkg.price)
                             .font(.headline)
                     }
                     .padding()
-                    .background(.indigo.opacity(0.1))
+                    .background(.white.opacity(0.12))
                     .cornerRadius(12)
                 }
                 .disabled(store.isPurchasing)
@@ -55,9 +58,12 @@ struct PaywallView: View {
 
             Button("Restore Purchases") { store.send(.restoreTapped) }
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.opacity(0.85))
         }
         .padding()
+            .foregroundStyle(.white)
+            }
+        }
         .onAppear { store.send(.onAppear) }
     }
 }
@@ -69,7 +75,7 @@ struct ProFeatureRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
-                .foregroundStyle(.indigo)
+                .foregroundStyle(.white)
                 .frame(width: 24)
             Text(text)
         }

@@ -38,12 +38,13 @@ struct AppView: View {
                 store: store.scope(state: \.timer, action: \.timer),
                 onStart: { store.send(.startCycleRequested) }
             )
-            .tabItem { Label("Focus", systemImage: "timer") }
+            .tabItem { Label("Today", systemImage: "house") }
             TimelineView(store: store.scope(state: \.timeline, action: \.timeline))
-                .tabItem { Label("Timeline", systemImage: "calendar.day.timeline.left") }
+                .tabItem { Label("Cycles", systemImage: "clock.arrow.circlepath") }
             SettingsView(store: store.scope(state: \.settings, action: \.settings))
-                .tabItem { Label("Settings", systemImage: "gear") }
+                .tabItem { Label("Profile", systemImage: "person.crop.circle") }
         }
+        .tint(Color(red: 0.66, green: 0.22, blue: 0.13))
         .sheet(isPresented: Binding(
             get: { store.showRitual },
             set: { isPresented in if !isPresented { store.send(.ritualDismissed) } }

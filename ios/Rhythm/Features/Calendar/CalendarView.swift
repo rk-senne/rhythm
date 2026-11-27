@@ -12,7 +12,7 @@ struct CalendarView: View {
                         Button { store.send(.suggestedBlockTapped(gap)) } label: {
                             HStack {
                                 Image(systemName: "plus.circle.fill")
-                                    .foregroundStyle(.indigo)
+                                    .foregroundStyle(Color(red: 0.66, green: 0.22, blue: 0.13))
                                 VStack(alignment: .leading) {
                                     Text("Focus block")
                                         .font(.subheadline.bold())
