@@ -1,5 +1,3 @@
-# Rhythm V1 mockups
+# Mockup asset manifest
 
-Creative direction approved by owner on 27 November 2026: cinematic terracotta canyon imagery, editorial serif headings, crescent mark, immersive focus ring and sage breathing orb. Presentation board filename: `rhythm-v1-design-board.png` (binary upload still pending). Individual screens remain drafts until approved.
-
-Design sequence: Home / Today, Focus, Breathing, then remaining core screens. Preserve visual identity; validate legibility, accessible controls, and iPhone-only scope. Existing roadmap remains authoritative for release scope.
+Expected original PNGs (not yet uploaded): rhythm-v1-design-board.png, 01-home.png, 02-focus.png, 03-breathe.png, 04-hydrate.png, 05-reflect.png, 06-prepare.png, 07-complete.png, 08-welcome.png. Original two inspiration screenshots also pending. Store unchanged originals here; production backgrounds must be separate assets. See ../approved/ for concept records.
