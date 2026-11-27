@@ -171,30 +171,14 @@ struct AppFeature {
                 return .none
 
             case .startCycleRequested:
-                // Free-tier gate: allow the cycle, or show the paywall at the wall.
-                if PaywallPolicy.canStartCycle(cyclesCompletedToday: state.cyclesCompletedToday, isPro: state.isPro) {
-                    return .send(.timer(.startTapped))
-                }
-                if state.paywall == nil { state.paywall = PaywallFeature.State() }
-                return .run { _ in telemetry.track(.paywallShown(reason: "start_blocked")) }
+                return .send(.timer(.startTapped))
 
             case let .entitlementsLoaded(isPro):
                 state.isPro = isPro
                 return .none
 
             case let .timeline(.loaded(items, _, _)):
-                // Track today's completed cycles and trigger the paywall once,
-                // when the user reaches the free daily limit (they've felt value).
                 state.cyclesCompletedToday = items.count
-                if PaywallPolicy.shouldTriggerPaywall(
-                    cyclesCompletedToday: items.count,
-                    isPro: state.isPro,
-                    hasSeenPaywall: state.hasSeenPaywall
-                ) {
-                    state.hasSeenPaywall = true
-                    if state.paywall == nil { state.paywall = PaywallFeature.State() }
-                    return .run { _ in telemetry.track(.paywallShown(reason: "daily_limit")) }
-                }
                 return .none
 
             case .paywall(.purchaseResult(true)), .paywall(.restoreResult(true)):
