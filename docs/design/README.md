@@ -5,3 +5,7 @@ Active V1 source of truth: [delivery plan](V1_PLAN.md), [creative direction](DES
 ## Execution
 
 [Product execution plan](PRODUCT_EXECUTION_PLAN.md) · [Screen status](SCREEN_STATUS.md) · [Mockup manifest](references/mockups/README.md). The execution plan supersedes conflicting draft details.
+
+## Commercial roadmap (proposed)
+
+[Monetisation](MONETISATION_PLAN.md) · [Plus roadmap](PLUS_ROADMAP.md) · [Pro roadmap](PRO_ROADMAP.md). Core V1 remains local-first; paid expansion follows validation.
