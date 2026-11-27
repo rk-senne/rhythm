@@ -1,5 +1,7 @@
 # Rhythm — Specification & Roadmap
 
+> **Active direction (27 November 2026):** iPhone-only, design-first V1. See [V1 plan](design/V1_PLAN.md) and [design hub](design/README.md). Conflicting older scope, schedules and visual guidance below are historical, not launch requirements.
+
 **Document Version:** 1.0
 **Date:** 29 May 2026
 **Status:** Draft

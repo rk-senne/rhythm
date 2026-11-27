@@ -1,5 +1,7 @@
 # Rhythm
 
+> **Active direction (27 November 2026):** iPhone-only, design-first V1. See [V1 plan](docs/design/V1_PLAN.md) and [design hub](docs/design/README.md). Conflicting older scope, schedules and visual guidance below are historical, not launch requirements.
+
 A calm-productivity iOS app that structures your workday around your body's natural **ultradian rhythm** (90–120 minute cycles). Each cycle flows through a focused work session, a guided transition ritual (breathe → hydrate → reflect), and a brief preparation step for what's next.
 
 ## Repository Layout
