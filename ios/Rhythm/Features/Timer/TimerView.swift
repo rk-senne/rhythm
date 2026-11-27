@@ -9,11 +9,21 @@ struct TimerView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 40) {
+            ZStack {
+                RhythmBackdrop(stage: .ember)
+                VStack(spacing: 32) {
+                Text("R H Y T H M").font(.caption).tracking(3)
+                Text(store.isRunning ? "Be here, now." : "Find your focus.")
+                    .font(.system(.largeTitle, design: .serif))
+                    .multilineTextAlignment(.center)
+                ZStack {
+                    Circle().strokeBorder(.white.opacity(0.35), lineWidth: 1)
+                        .frame(width: 250, height: 250).accessibilityHidden(true)
                 Text(formatted(store.secondsRemaining))
                     .font(.system(size: 64, weight: .thin, design: .monospaced))
                     .contentTransition(.numericText())
                     .accessibilityLabel(Text(timeAccessibilityLabel(store.secondsRemaining)))
+                }
 
                 Button(store.isRunning ? "End Session" : "Start Focus") {
                     if store.isRunning {
@@ -22,10 +32,13 @@ struct TimerView: View {
                         onStart()
                     }
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(RhythmPill())
                 .controlSize(.large)
             }
-            .navigationTitle("Focus")
+                .padding(24)
+                .foregroundStyle(.white)
+            }
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 

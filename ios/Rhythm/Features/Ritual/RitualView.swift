@@ -4,9 +4,21 @@ import ComposableArchitecture
 struct RitualView: View {
     let store: StoreOf<RitualFeature>
 
+    private var atmosphere: RhythmAtmosphere {
+        switch store.currentStep {
+        case .breathe: .eucalyptus
+        case .hydrate: .stillwater
+        case .journal: .dusk
+        case .complete: .solstice
+        }
+    }
+
     var body: some View {
         NavigationStack {
-            VStack(spacing: 24) {
+            ZStack {
+                RhythmBackdrop(stage: atmosphere)
+                ScrollView {
+                VStack(spacing: 24) {
                 switch store.currentStep {
                 case .breathe:
                     BreatheView()
@@ -24,15 +36,19 @@ struct RitualView: View {
                         onMoodSelected: { store.send(.moodSelected($0)) }
                     )
                 case .complete:
-                    Text("Ritual complete ✓")
+                    Text("A moment well spent.")
                         .font(.title)
                 }
 
-                Button("Next") { store.send(.nextStep) }
-                    .buttonStyle(.borderedProminent)
+                Button(store.currentStep == .complete ? "Done" : "Continue") { store.send(.nextStep) }
+                    .buttonStyle(RhythmPill())
             }
             .padding()
-            .navigationTitle("Ritual")
+                .frame(maxWidth: .infinity)
+                .foregroundStyle(.white)
+                }
+            }
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 }
@@ -57,14 +73,14 @@ struct BreatheView: View {
 
             ZStack {
                 Circle()
-                    .fill(.indigo.opacity(0.15))
+                    .fill(.white.opacity(0.15))
                     .frame(width: 220, height: 220)
                 Circle()
-                    .fill(.indigo.opacity(0.3))
+                    .fill(.white.opacity(0.3))
                     .frame(width: 220, height: 220)
                     .scaleEffect(scale)
                 Circle()
-                    .fill(.indigo.gradient)
+                    .fill(.white.gradient)
                     .frame(width: 100, height: 100)
                     .scaleEffect(scale)
             }
@@ -138,7 +154,7 @@ struct HydrateView: View {
     var body: some View {
         VStack {
             Text("Hydrate")
-                .font(.largeTitle)
+                .font(.system(.largeTitle, design: .serif))
             Button(hydrated ? "💧 Logged" : "Tap to log water", action: onTap)
         }
     }
