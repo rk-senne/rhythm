@@ -30,6 +30,7 @@ struct TimerFeature {
         Reduce { state, action in
             switch action {
             case .startTapped:
+                guard !state.isRunning else { return .none }
                 state.isRunning = true
                 state.secondsRemaining = state.focusDuration
                 state.startedAt = now
@@ -44,6 +45,7 @@ struct TimerFeature {
                     for await remaining in await timerClient.start(duration) {
                         await send(.timerTick(remaining))
                     }
+                    guard !Task.isCancelled else { return }
                     await send(.timerFinished)
                 }.cancellable(id: CancelID.timer)
 

@@ -34,13 +34,12 @@ struct AppView: View {
 
     private var mainTabs: some View {
         TabView {
-            TimerView(
-                store: store.scope(state: \.timer, action: \.timer),
-                onStart: { store.send(.startCycleRequested) }
-            )
+            TodayView(store: store)
             .tabItem { Label("Today", systemImage: "house") }
             TimelineView(store: store.scope(state: \.timeline, action: \.timeline))
                 .tabItem { Label("Cycles", systemImage: "clock.arrow.circlepath") }
+            InsightsView(store: store.scope(state: \.timeline, action: \.timeline))
+                .tabItem { Label("Insights", systemImage: "chart.bar") }
             SettingsView(store: store.scope(state: \.settings, action: \.settings))
                 .tabItem { Label("Profile", systemImage: "person.crop.circle") }
         }

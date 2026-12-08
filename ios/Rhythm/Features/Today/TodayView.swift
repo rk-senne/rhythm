@@ -1,0 +1,106 @@
+import SwiftUI
+import ComposableArchitecture
+
+struct TodayView: View {
+    let store: StoreOf<AppFeature>
+    @State private var preparing = false
+    @State private var duration = 90
+    @State private var intention = ""
+    @State private var showingRituals = false
+    var body: some View {
+        if store.timer.isRunning {
+            TimerView(store: store.scope(state: \.timer, action: \.timer))
+        } else {
+            NavigationStack {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 24) {
+                        Text("R H Y T H M").font(.caption).tracking(3)
+                        Text("Make today meaningful.").font(.system(.largeTitle, design: .serif))
+                        Text("One moment of focus at a time.").foregroundStyle(.secondary)
+                        ViewThatFits(in: .horizontal) {
+                            HStack(alignment: .top, spacing: 20) { focusCard; progressCard }
+                            VStack(spacing: 20) { focusCard; progressCard }
+                        }
+                        Button { showingRituals = true } label: {
+                            Label("Take a moment to reset", systemImage: "wind")
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                        }.buttonStyle(.bordered)
+                    }.padding(24).frame(maxWidth: 1000)
+                    .frame(maxWidth: .infinity)
+                }
+                .navigationTitle("Today").navigationBarTitleDisplayMode(.inline)
+                .onAppear { store.send(.timeline(.onAppear)) }
+                .sheet(isPresented: $preparing) {
+                    NavigationStack {
+                        Form {
+                            Section("Focus duration") {
+                                Picker("Minutes", selection: $duration) {
+                                    ForEach([25,45,60,90,120], id: \.self) { Text("\($0) min").tag($0) }
+                                }
+                            }
+                            Section("Intention (optional)") {
+                                TextField("What matters right now?", text: $intention, axis: .vertical)
+                            }
+                            Button("Begin focus") {
+                                store.send(.prepareCycle(minutes: duration))
+                                preparing = false
+                            }.frame(minHeight: 44)
+                        }.navigationTitle("Prepare")
+                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { preparing = false } } }
+                    }
+                }
+                .sheet(isPresented: $showingRituals) { StandaloneRitualsView() }
+            }
+        }
+    }
+    private var focusCard: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("YOUR NEXT CYCLE").font(.caption).tracking(2)
+            Text("\(store.timer.focusDuration / 60) minutes").font(.system(.largeTitle, design: .serif))
+            Button("Prepare focus") {
+                duration = store.timer.focusDuration / 60
+                intention = ""
+                preparing = true
+            }.buttonStyle(RhythmPill())
+        }.padding(24).frame(minWidth: 260, maxWidth: .infinity, alignment: .leading)
+        .foregroundStyle(.white)
+        .background(Color(red: 0.47, green: 0.22, blue: 0.17), in: RoundedRectangle(cornerRadius: 24))
+    }
+    private var progressCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Today's rhythm").font(.system(.title2, design: .serif))
+            Text("\(store.timeline.cycles.count) cycles").font(.title2)
+            Text("\(store.timeline.cycles.reduce(0) { $0 + $1.duration } / 60) minutes focused")
+                .foregroundStyle(.secondary)
+        }.padding(24).frame(minWidth: 240, maxWidth: .infinity, alignment: .leading)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24))
+    }
+}
+struct StandaloneRitualsView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var selection = 0
+    @AppStorage("standaloneHydrationMl") private var hydration = 0
+    @AppStorage("standaloneReflection") private var reflection = ""
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 24) {
+                    Picker("Ritual", selection: $selection) {
+                        Text("Breathe").tag(0); Text("Hydrate").tag(1); Text("Reflect").tag(2)
+                    }.pickerStyle(.segmented)
+                    if selection == 0 { BreatheView() }
+                    else if selection == 1 {
+                        Text("\(hydration) ml logged").font(.title)
+                        Button("Log 250 ml") { hydration += 250 }.buttonStyle(.borderedProminent)
+                        Button("Undo 250 ml") { hydration = max(0, hydration - 250) }.disabled(hydration == 0)
+                    } else {
+                        Text("What is on your mind?").font(.system(.title, design: .serif))
+                        TextEditor(text: $reflection).frame(minHeight: 180).border(.secondary.opacity(0.3))
+                        Text("Saved on this device as a single draft.").font(.caption)
+                    }
+                }.padding(24).frame(maxWidth: 600).frame(maxWidth: .infinity)
+            }.navigationTitle("Rituals")
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
+    }
+}

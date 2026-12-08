@@ -32,6 +32,7 @@ struct AppFeature {
         case syncCompleted
         case ritualDismissed
         case startCycleRequested
+        case prepareCycle(minutes: Int)
         case entitlementsLoaded(isPro: Bool)
         case paywall(PaywallFeature.Action)
         case paywallDismissed
@@ -169,6 +170,11 @@ struct AppFeature {
 
             case .onboarding:
                 return .none
+
+            case let .prepareCycle(minutes):
+                guard !state.timer.isRunning, [25,45,60,90,120].contains(minutes) else { return .none }
+                state.timer.focusDuration = minutes * 60
+                return .send(.startCycleRequested)
 
             case .startCycleRequested:
                 return .send(.timer(.startTapped))

@@ -1,0 +1,32 @@
+import SwiftUI
+import ComposableArchitecture
+struct InsightsView: View {
+    let store: StoreOf<TimelineFeature>
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    Text("Notice your rhythm.").font(.system(.largeTitle, design: .serif))
+                    Text("Today's recorded activity").foregroundStyle(.secondary)
+                    if store.cycles.isEmpty {
+                        ContentUnavailableView("A fresh start", systemImage: "leaf", description: Text("Complete a focus cycle to see your progress."))
+                    } else {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150))], spacing: 16) {
+                            metric("Focus minutes", "\(store.cycles.reduce(0) { $0 + $1.duration } / 60)")
+                            metric("Cycles", "\(store.cycles.count)")
+                            metric("Recovery rituals", "\(store.cycles.filter { $0.ritualCompleted }.count)")
+                            metric("Current streak", "\(store.streak.current) days")
+                        }
+                    }
+                }.padding(24).frame(maxWidth: 900).frame(maxWidth: .infinity)
+            }.navigationTitle("Insights").onAppear { store.send(.onAppear) }
+        }
+    }
+    private func metric(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(value).font(.system(.title, design: .serif))
+            Text(label).font(.subheadline).foregroundStyle(.secondary)
+        }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16))
+    }
+}
