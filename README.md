@@ -70,6 +70,8 @@ See [`docs/XCODE_SETUP.md`](docs/XCODE_SETUP.md) for signing, capabilities, and 
 
 ## Key Documentation
 
+The governing interaction requirements and release gates are in [UX Master Specification](docs/design/UX_MASTER_SPEC.md).
+
 | Document | Description |
 |----------|-------------|
 | [Spec & Roadmap](docs/SPEC_AND_ROADMAP.md) | Product specification and feature roadmap |

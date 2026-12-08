@@ -17,4 +17,4 @@ All eight core layouts follow latest board. See individual approved records and 
 | Profile/Settings | Warm neutral surfaces, grouped native controls | Preferences, privacy, export/delete, subscription restore |
 | Plus/Pro | Same cream/terracotta/gold system | Future availability, purchase, pending, restore, error, downgrade |
 
-Navigation: Today, Cycles, central focus action, Insights, Profile as shown in board. Cycles houses timeline and ritual library; central action opens Prepare or resumes active session. Today ritual shortcuts open standalone rituals. Immersive sessions hide tabs. Back never silently discards active work. All sample values illustrative. No new paid features required for V1.
+Navigation: Today, Cycles, Insights, Profile. Today owns Quick Start and Prepare; no central fifth tab. Cycles houses history and ritual discovery. Immersive sessions hide tabs; all recovery steps optional. See [UX Master Specification](UX_MASTER_SPEC.md) for governing interaction requirements. All sample values illustrative. No new paid features required for V1.

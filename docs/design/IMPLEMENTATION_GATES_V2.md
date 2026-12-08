@@ -7,3 +7,6 @@
 6. Update website previews from final screenshots; browser test and launch checklist.
 7. TestFlight and App Store. Plus/Pro remain deferred per commercial roadmap.
 Healthy retention: optional reminders, meaningful progress, fast resume, no shame, no forced streaks, no artificial scarcity. Measure repeat completed cycles and satisfaction, not screen time. No implementation claimed.
+
+## Governing UX release gates
+Apply [UX Master Specification](UX_MASTER_SPEC.md) P0 acceptance criteria before TestFlight. P1/P2 are not launch blockers. Record build, test and usability evidence; no completion claims without verification.
