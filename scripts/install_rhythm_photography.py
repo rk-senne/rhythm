@@ -7,12 +7,12 @@ import json
 from pathlib import Path
 from zipfile import ZipFile
 
-STAGES = ("ember", "porcelain", "eucalyptus", "stillwater", "dusk", "solstice")
+STAGES = {"ember": "ember-portrait", "porcelain": "porcelain", "eucalyptus": "eucalyptus", "stillwater": "stillwater", "dusk": "dusk", "solstice": "ember-architecture"}
 def install(archive, root):
     catalog = root / "ios/Rhythm/Config/Assets.xcassets"
     with ZipFile(archive) as z:
-        for stage in STAGES:
-            jpg = z.read(f"{stage}/variant-01/mobile.jpg")
+        for stage, source in STAGES.items():
+            jpg = z.read(f"{source}/variant-01/mobile.jpg")
             if not jpg.startswith(b"\xff\xd8"):
                 raise ValueError(f"Invalid JPEG: {stage}")
             dest = catalog / f"rhythm-{stage}.imageset"
