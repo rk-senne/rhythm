@@ -120,6 +120,7 @@ struct AppFeature {
             case let .onboarding(.completed(focusDuration)):
                 // Apply the user's chosen cycle length and finish onboarding.
                 state.timer.focusDuration = focusDuration * 60
+                state.settings.focusDurationMinutes = focusDuration
                 state.onboarding = nil
                 return .run { _ in
                     OnboardingStatus.markComplete()
@@ -129,10 +130,17 @@ struct AppFeature {
             case .onboarding:
                 return .none
 
+            case .settings(.binding), .settings(.loaded):
+                if state.timer.session == nil {
+                    state.timer.focusDuration = state.settings.focusDurationMinutes * 60
+                }
+                return .none
+
             case let .prepareCycle(minutes):
                 guard state.timer.session == nil, [25,45,60,90,120].contains(minutes) else { return .none }
                 state.timer.focusDuration = minutes * 60
-                return .send(.startCycleRequested)
+                state.settings.focusDurationMinutes = minutes
+                return .merge(.send(.settings(.save)), .send(.startCycleRequested))
 
             case .startCycleRequested:
                 guard state.timer.session == nil, !state.isSaving else { return .none }

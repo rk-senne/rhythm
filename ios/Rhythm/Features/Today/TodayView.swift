@@ -68,6 +68,10 @@ struct TodayView: View {
     private var progressCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Today's rhythm").font(.system(.title2, design: .serif))
+            if store.timeline.loadFailed {
+                Text("Couldn’t refresh progress.").font(.caption)
+                Button("Try again") { store.send(.timeline(.onAppear)) }
+            }
             Text("\(store.timeline.cycles.count) cycles").font(.title2)
             Text("\(store.timeline.cycles.reduce(0) { $0 + $1.duration } / 60) minutes focused")
                 .foregroundStyle(.secondary)
@@ -95,7 +99,7 @@ struct StandaloneRitualsView: View {
                     } else {
                         Text("What is on your mind?").font(.system(.title, design: .serif))
                         TextEditor(text: $reflection).accessibilityLabel("Reflection draft").frame(minHeight: 180).border(.secondary.opacity(0.3))
-                        Text("Your draft stays on this device.").font(.caption)
+                        Text("This is a local draft, not a journal entry.").font(.caption)
                     }
                 }.padding(24).frame(maxWidth: 600).frame(maxWidth: .infinity)
             }.navigationTitle("Rituals")

@@ -71,6 +71,7 @@ struct TimerFeature {
                 state.session = snapshot
                 state.focusDuration = snapshot.plannedSeconds
                 state.secondsRemaining = snapshot.remaining(at: now)
+                state.session?.remainingSeconds = state.secondsRemaining
                 if snapshot.phase == .finished { return .send(.timerFinished) }
                 if snapshot.phase == .paused { return .none }
                 if state.secondsRemaining == 0 { return .send(.timerTick(0)) }
@@ -97,6 +98,7 @@ struct TimerFeature {
     private func run(_ remaining: Int) -> Effect<Action> {
         .run { send in
             try? await notificationClient.scheduleRitualReminder(Date().addingTimeInterval(TimeInterval(remaining)))
+            guard !Task.isCancelled else { return }
             for await value in await timerClient.start(remaining) {
                 guard !Task.isCancelled else { return }
                 await send(.timerTick(value))

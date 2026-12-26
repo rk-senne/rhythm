@@ -54,7 +54,8 @@ struct OnboardingFeature {
                 case .duration:
                     state.step = .notifications
                 case .notifications:
-                    state.step = .healthKit
+                    state.step = .done
+                    return .send(.completed(focusDuration: state.selectedDuration))
                 case .healthKit:
                     state.step = .done
                     return .send(.completed(focusDuration: state.selectedDuration))

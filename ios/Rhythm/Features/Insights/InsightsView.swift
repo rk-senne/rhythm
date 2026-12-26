@@ -7,7 +7,7 @@ struct InsightsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     Text("Notice your rhythm.").font(.system(.largeTitle, design: .serif))
-                    Text("Today’s activity and current streak").foregroundStyle(.secondary)
+                    Text("Today’s activity and personal progress").foregroundStyle(.secondary)
                     if store.loadFailed {
                         Text("Couldn’t refresh insights.")
                         Button("Try again") { store.send(.onAppear) }
@@ -17,7 +17,7 @@ struct InsightsView: View {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 150))], spacing: 16) {
                             metric("Focus minutes", "\(store.cycles.reduce(0) { $0 + $1.duration } / 60)")
                             metric("Cycles", "\(store.cycles.count)")
-                            metric("Recovery rituals", "\(store.cycles.filter { $0.ritualCompleted }.count)")
+                            metric("Cycles with recovery", "\(store.cycles.filter { $0.ritualCompleted }.count)")
                             
                         }
                     }

@@ -46,7 +46,7 @@ struct OnboardingView: View {
         case .welcome: return "Get started"
         case .miniCycle: return "Continue"
         case .duration: return "Continue"
-        case .notifications: return store.notificationsGranted ? "Continue" : "Not now"
+        case .notifications: return "Start using Rhythm"
         case .healthKit: return "Start using Rhythm"
         case .done: return "Continue"
         }
@@ -70,7 +70,7 @@ struct OnboardingView: View {
         VStack(spacing: 20) {
             Text("Your first reset")
                 .font(.system(.title, design: .serif))
-            Text("Follow the circle. Four slow breaths — this is how every cycle ends.")
+            Text("Follow the circle if it feels comfortable. Recovery is always optional.")
                 .font(.subheadline)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.white.opacity(0.85))

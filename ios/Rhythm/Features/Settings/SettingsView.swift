@@ -16,27 +16,19 @@ struct SettingsView: View {
                 }
                 Section("Focus") {
                     Picker("Duration", selection: $store.focusDurationMinutes) {
+                        Text("25 min").tag(25)
                         Text("45 min").tag(45)
                         Text("60 min").tag(60)
                         Text("90 min").tag(90)
+                        Text("120 min").tag(120)
                     }
-                    Toggle("Enable Focus Mode", isOn: $store.enableFocusMode)
-                    Toggle("Sound Alerts", isOn: $store.enableSoundAlerts)
+                    Text("Soundscapes and countdown visibility can be changed during focus.").font(.caption)
                 }
                 Section("Hydration") {
                     Stepper("Goal: \(store.dailyHydrationGoalMl) ml", value: $store.dailyHydrationGoalMl, in: 500...5000, step: 250)
                 }
-                Section("Account") {
-                    if store.isSignedIn {
-                        Label("Signed in with Apple", systemImage: "checkmark.seal.fill")
-                            .foregroundStyle(.green)
-                    } else {
-                        Button {
-                            store.send(.signInTapped)
-                        } label: {
-                            Label("Sign in with Apple", systemImage: "apple.logo")
-                        }
-                    }
+                Section("Privacy") {
+                    Text("Focus and recovery records are stored locally in this version.")
                 }
             }
             .navigationTitle("Profile")
