@@ -7,7 +7,7 @@ struct TodayView: View {
     @State private var duration = 90
     @State private var showingRituals = false
     var body: some View {
-        if store.timer.isRunning {
+        if store.timer.isRunning || store.timer.isPaused {
             TimerView(store: store.scope(state: \.timer, action: \.timer))
         } else {
             NavigationStack {
@@ -53,10 +53,14 @@ struct TodayView: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Your next cycle").font(.caption).tracking(2)
             Text("\(store.timer.focusDuration / 60) minutes").font(.system(.largeTitle, design: .serif))
-            Button("Prepare to focus") {
+            Button("Start focus") { store.send(.startCycleRequested) }
+                .buttonStyle(RhythmPill())
+                .disabled(store.timer.session != nil)
+            Button("Customise session") {
                 duration = store.timer.focusDuration / 60
                 preparing = true
-            }.buttonStyle(RhythmPill())
+            }.buttonStyle(.bordered)
+                .disabled(store.timer.session != nil)
         }.padding(24).frame(minWidth: 260, maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(.white)
         .background(Color(red: 0.47, green: 0.22, blue: 0.17), in: RoundedRectangle(cornerRadius: 24))

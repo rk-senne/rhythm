@@ -19,6 +19,7 @@ struct AppFeature {
         var hasSeenPaywall: Bool = false
         var paywall: PaywallFeature.State?
         var errorMessage: String?
+        var isSaving = false
     }
 
     enum Action {
@@ -38,6 +39,7 @@ struct AppFeature {
         case paywallDismissed
         case saveFailed(String)
         case errorDismissed
+        case retrySave
     }
 
     @Dependency(\.dataClient) var dataClient
@@ -70,87 +72,43 @@ struct AppFeature {
         Reduce { state, action in
             switch action {
             case .timer(.timerFinished):
+                guard let session = state.timer.session, session.phase == .finished,
+                      !state.showRitual, !state.isSaving else { return .none }
                 state.showRitual = true
-                state.currentCycleId = UUID()
+                state.currentCycleId = session.id
                 return .none
 
-            case .ritual(.completed):
-                state.showRitual = false
-                let cycleId = state.currentCycleId ?? UUID()
-                let journalId = UUID()
-                let hydrationId = UUID()
-                let duration = state.timer.focusDuration
-                let startedAt = state.timer.startedAt
+            case .ritual(.completed), .retrySave:
+                guard let snapshot = state.timer.session, snapshot.phase == .finished,
+                      !state.isSaving else { return .none }
+                state.isSaving = true
+                state.errorMessage = nil
                 let journal = state.ritual.journalText
                 let hydrated = state.ritual.hydrated
                 let mood = state.ritual.mood
-                // Reset ritual for next time
-                state.ritual = RitualFeature.State()
+                let recovery = state.ritual.didBreathe || hydrated || !journal.isEmpty || mood != nil
                 return .run { send in
-                    var changes: [SyncChange] = []
-
-                    try await dataClient.saveCycle(cycleId, duration, true)
-                    changes.append(SyncPayloads.cycleChange(
-                        id: cycleId,
-                        startedAt: startedAt ?? Date(),
-                        endedAt: Date(),
-                        focusDuration: duration,
-                        ritualCompleted: true
-                    ))
-
-                    if !journal.isEmpty || mood != nil {
-                        try await dataClient.saveJournal(journalId, cycleId, journal, mood)
-                        changes.append(SyncPayloads.journalChange(id: journalId, cycleId: cycleId, text: journal, mood: mood))
-                    }
-
-                    if hydrated {
-                        try await dataClient.saveHydration(hydrationId, cycleId, 250)
-                        // Mirror the hydration to Apple Health (best-effort).
-                        try? await healthKitClient.logWaterIntake(250)
-                        changes.append(SyncPayloads.hydrationChange(id: hydrationId, cycleId: cycleId, amountMl: 250))
-                    }
-
-                    // Best-effort push to the server; reconciled on next pull if it fails.
-                    if let token = await keychainClient.load("access_token") {
-                        try? await syncClient.pushChanges(changes, token)
-                    }
+                    try await dataClient.saveFocusRecord(snapshot, recovery, journal, mood, hydrated)
                     await send(.cycleSaved)
                 } catch: { error, send in
-                    // A local save failed — surface it rather than losing it silently.
                     await send(.saveFailed(error.localizedDescription))
                 }
 
             case .cycleSaved:
+                state.isSaving = false
+                state.showRitual = false
+                state.currentCycleId = nil
+                state.ritual = RitualFeature.State()
+
                 return .merge(
+                    .send(.timer(.clearSavedSession)),
                     .send(.timeline(.onAppear)),
                     .run { _ in telemetry.track(.cycleCompleted) }
                 )
 
             case .appBecameActive:
-                return .merge(
-                    .run { send in
-                        // Configure the purchases SDK before the first entitlement
-                        // check (accessing it unconfigured is a fatal error).
-                        await paywallClient.configure()
-                        await send(.entitlementsLoaded(isPro: await paywallClient.checkProStatus()))
-                    },
-                    .run { send in
-                        guard let access = await keychainClient.load("access_token") else { return }
-                        do {
-                            try await syncClient.pull(access)
-                        } catch SyncError.unauthorized {
-                            // Access token expired: refresh once and retry.
-                            guard let refresh = await keychainClient.load("refresh_token") else { return }
-                            if let newAccess = try? await authClient.refreshAccessToken(refresh) {
-                                try? await keychainClient.save("access_token", newAccess)
-                                try? await syncClient.pull(newAccess)
-                            }
-                        } catch {
-                            // Other errors: skip this cycle; retry on next foreground.
-                        }
-                        await send(.syncCompleted)
-                    }
-                )
+                // V1 is local-first; no purchase SDK or network sync at launch.
+                return .send(.timeline(.onAppear))
 
             case .syncCompleted:
                 return .send(.timeline(.onAppear))
@@ -172,11 +130,12 @@ struct AppFeature {
                 return .none
 
             case let .prepareCycle(minutes):
-                guard !state.timer.isRunning, [25,45,60,90,120].contains(minutes) else { return .none }
+                guard state.timer.session == nil, [25,45,60,90,120].contains(minutes) else { return .none }
                 state.timer.focusDuration = minutes * 60
                 return .send(.startCycleRequested)
 
             case .startCycleRequested:
+                guard state.timer.session == nil, !state.isSaving else { return .none }
                 return .send(.timer(.startTapped))
 
             case let .entitlementsLoaded(isPro):
@@ -200,6 +159,7 @@ struct AppFeature {
                 return .none
 
             case let .saveFailed(message):
+                state.isSaving = false
                 state.errorMessage = message
                 return .none
 

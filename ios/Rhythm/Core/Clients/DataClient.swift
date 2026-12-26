@@ -4,6 +4,7 @@ import ComposableArchitecture
 
 @DependencyClient
 struct DataClient {
+    var saveFocusRecord: @Sendable (FocusSessionSnapshot, Bool, String, Mood?, Bool) async throws -> Void = { _, _, _, _, _ in }
     var saveCycle: @Sendable (UUID, Int, Bool) async throws -> Void = { _, _, _ in }
     var saveJournal: @Sendable (UUID, UUID, String, Mood?) async throws -> Void = { _, _, _, _ in }
     var saveHydration: @Sendable (UUID, UUID, Int) async throws -> Void = { _, _, _ in }
@@ -13,6 +14,9 @@ struct DataClient {
 
 extension DataClient: DependencyKey {
     static let liveValue = DataClient(
+        saveFocusRecord: { snapshot, recovery, journal, mood, hydrated in
+            try await DataStore.shared.saveFocusRecord(snapshot, recovery: recovery, journal: journal, mood: mood, hydrated: hydrated)
+        },
         saveCycle: { id, duration, ritualCompleted in
             let cycle = Cycle(focusDuration: duration)
             cycle.id = id
@@ -49,6 +53,36 @@ extension DependencyValues {
 @ModelActor
 actor DataStore {
     static let shared = DataStore(modelContainer: try! ModelContainer(for: Cycle.self, JournalEntry.self, HydrationLog.self, UserSettings.self))
+
+    /// One transaction with stable IDs; retries cannot duplicate this session.
+    func saveFocusRecord(_ snapshot: FocusSessionSnapshot, recovery: Bool, journal: String, mood: Mood?, hydrated: Bool) throws {
+        let id = snapshot.id
+        let descriptor = FetchDescriptor<Cycle>(predicate: #Predicate<Cycle> { $0.id == id })
+        do {
+            if try modelContext.fetch(descriptor).isEmpty {
+                let cycle = Cycle(focusDuration: snapshot.elapsedSeconds)
+                cycle.id = id
+                cycle.startedAt = snapshot.startedAt
+                cycle.endedAt = snapshot.endedAt
+                cycle.ritualCompleted = recovery
+                modelContext.insert(cycle)
+                if !journal.isEmpty || mood != nil {
+                    let entry = JournalEntry(cycleId: id, text: journal, mood: mood)
+                    entry.id = id
+                    modelContext.insert(entry)
+                }
+                if hydrated {
+                    let log = HydrationLog(amountMl: 250, cycleId: id)
+                    log.id = id
+                    modelContext.insert(log)
+                }
+                try modelContext.save()
+            }
+        } catch {
+            modelContext.rollback()
+            throw error
+        }
+    }
 
     func save(_ model: some PersistentModel) throws {
         modelContext.insert(model)

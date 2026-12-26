@@ -8,12 +8,15 @@ struct RitualFeature {
     struct State: Equatable {
         var currentStep: Step = .breathe
         var hydrated: Bool = false
+        var didBreathe = false
         var journalText: String = ""
         var mood: Mood?
     }
 
     enum Action {
         case nextStep
+        case breathingCompleted
+        case skipRecovery
         case hydrateToggled
         case journalTextChanged(String)
         case moodSelected(Mood?)
@@ -23,6 +26,12 @@ struct RitualFeature {
     var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
+            case .breathingCompleted:
+                state.didBreathe = true
+                return .none
+            case .skipRecovery:
+                state.currentStep = .complete
+                return .none
             case .nextStep:
                 switch state.currentStep {
                 case .breathe: state.currentStep = .hydrate

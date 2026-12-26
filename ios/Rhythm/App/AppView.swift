@@ -13,9 +13,11 @@ struct AppView: View {
                 mainTabs
             }
         }
+        .task { store.send(.timer(.restore)) }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 store.send(.appBecameActive)
+                store.send(.timer(.reconcile))
             }
         }
         .alert(
@@ -26,15 +28,17 @@ struct AppView: View {
             ),
             presenting: store.errorMessage
         ) { _ in
+            Button("Retry save") { store.send(.retrySave) }
             Button("Close", role: .cancel) { store.send(.errorDismissed) }
         } message: { message in
-            Text("Some cycle details may not have been saved. Check Cycles before starting again.")
+            Text("Your focus record is still pending. Retry to save it on this device.")
         }
     }
 
     private var mainTabs: some View {
         TabView {
             TodayView(store: store)
+            .toolbar(store.timer.isRunning || store.timer.isPaused ? .hidden : .visible, for: .tabBar)
             .tabItem { Label("Today", systemImage: "house") }
             TimelineView(store: store.scope(state: \.timeline, action: \.timeline))
                 .tabItem { Label("Cycles", systemImage: "clock.arrow.circlepath") }

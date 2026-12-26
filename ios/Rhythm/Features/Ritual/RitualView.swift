@@ -21,7 +21,7 @@ struct RitualView: View {
                 VStack(spacing: 24) {
                 switch store.currentStep {
                 case .breathe:
-                    BreatheView()
+                    BreatheView(onComplete: { store.send(.breathingCompleted) })
                 case .hydrate:
                     HydrateView(hydrated: store.hydrated) {
                         store.send(.hydrateToggled)
@@ -42,6 +42,10 @@ struct RitualView: View {
 
                 Button(store.currentStep == .journal ? "Finish cycle" : store.currentStep == .complete ? "Return to today" : "Continue") { store.send(.nextStep) }
                     .buttonStyle(RhythmPill())
+                if store.currentStep != .complete {
+                    Button("Skip remaining recovery") { store.send(.skipRecovery) }
+                        .frame(minHeight: 44)
+                }
             }
             .padding()
                 .frame(maxWidth: .infinity)
@@ -54,6 +58,7 @@ struct RitualView: View {
 }
 
 struct BreatheView: View {
+    var onComplete: () -> Void = {}
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var phase: BreathePhase = .inhale
     @State private var scale: CGFloat = 0.4
@@ -102,6 +107,7 @@ struct BreatheView: View {
                 do { try await Task.sleep(for: .seconds(breathDuration)) } catch { return }
                 breathCount += 1
             }
+            onComplete()
         }
     }
 
