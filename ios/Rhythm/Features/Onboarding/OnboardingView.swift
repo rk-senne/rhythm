@@ -58,7 +58,7 @@ struct OnboardingView: View {
                 .foregroundStyle(.white)
             Text("Find your rhythm.")
                 .font(.system(.largeTitle, design: .serif))
-            Text("Work deeply, recover intentionally. Choose a focus duration that works for you.")
+            Text("Make time for deep focus and meaningful rest.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.white.opacity(0.85))
         }
@@ -85,7 +85,7 @@ struct OnboardingView: View {
                 .foregroundStyle(.white)
             Text("How long do you focus?")
                 .font(.system(.title, design: .serif))
-            Text("Pick a cycle length. You can change this any time.")
+            Text("Choose a focus duration. You can change it in Settings.")
                 .foregroundStyle(.white.opacity(0.85))
                 .multilineTextAlignment(.center)
             Picker("Duration", selection: Binding(
@@ -110,7 +110,7 @@ struct OnboardingView: View {
             Text("We'll send a single reminder when it's time to reset — never more. You can skip this.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.white.opacity(0.85))
-            Button(store.notificationsGranted ? "Enabled ✓" : "Enable Notifications") {
+            Button(store.notificationsGranted ? "Enabled ✓" : "Enable reminders") {
                 store.send(.requestNotifications)
             }
             .buttonStyle(.bordered)
@@ -125,10 +125,10 @@ struct OnboardingView: View {
                 .foregroundStyle(.white)
             Text("Track hydration (optional)")
                 .font(.system(.title, design: .serif))
-            Text("Log water to Apple Health during your rituals. Totally optional.")
+            Text("Log water to Apple Health during your rituals. You can skip this.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.white.opacity(0.85))
-            Button(store.healthKitGranted ? "Connected ✓" : "Connect Health") {
+            Button(store.healthKitGranted ? "Connected ✓" : "Connect Apple Health") {
                 store.send(.requestHealthKit)
             }
             .buttonStyle(.bordered)

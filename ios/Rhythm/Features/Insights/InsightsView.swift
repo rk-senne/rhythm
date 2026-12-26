@@ -9,7 +9,7 @@ struct InsightsView: View {
                     Text("Notice your rhythm.").font(.system(.largeTitle, design: .serif))
                     Text("Today's recorded activity").foregroundStyle(.secondary)
                     if store.cycles.isEmpty {
-                        ContentUnavailableView("A fresh start", systemImage: "leaf", description: Text("Complete a focus cycle to see your progress."))
+                        ContentUnavailableView("No insights yet", systemImage: "leaf", description: Text("Complete a focus cycle to see your progress."))
                     } else {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 150))], spacing: 16) {
                             metric("Focus minutes", "\(store.cycles.reduce(0) { $0 + $1.duration } / 60)")

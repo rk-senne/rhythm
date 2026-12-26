@@ -39,9 +39,9 @@ struct TodayView: View {
                                 }
                             }
                             Section("Intention (optional)") {
-                                TextField("What matters right now?", text: $intention, axis: .vertical)
+                                TextField("What will you focus on?", text: $intention, axis: .vertical)
                             }
-                            Button("Begin focus") {
+                            Button("Start focus") {
                                 store.send(.prepareCycle(minutes: duration))
                                 preparing = false
                             }.frame(minHeight: 44)
@@ -55,9 +55,9 @@ struct TodayView: View {
     }
     private var focusCard: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("YOUR NEXT CYCLE").font(.caption).tracking(2)
+            Text("Your next cycle").font(.caption).tracking(2)
             Text("\(store.timer.focusDuration / 60) minutes").font(.system(.largeTitle, design: .serif))
-            Button("Prepare focus") {
+            Button("Prepare to focus") {
                 duration = store.timer.focusDuration / 60
                 intention = ""
                 preparing = true
@@ -96,7 +96,7 @@ struct StandaloneRitualsView: View {
                     } else {
                         Text("What is on your mind?").font(.system(.title, design: .serif))
                         TextEditor(text: $reflection).frame(minHeight: 180).border(.secondary.opacity(0.3))
-                        Text("Saved on this device as a single draft.").font(.caption)
+                        Text("Your draft stays on this device.").font(.caption)
                     }
                 }.padding(24).frame(maxWidth: 600).frame(maxWidth: .infinity)
             }.navigationTitle("Rituals")

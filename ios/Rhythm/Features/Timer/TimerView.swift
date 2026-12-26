@@ -13,7 +13,7 @@ struct TimerView: View {
                 RhythmBackdrop(stage: .ember)
                 VStack(spacing: 32) {
                 Text("R H Y T H M").font(.caption).tracking(3)
-                Text(store.isRunning ? "Be here, now." : "Find your focus.")
+                Text(store.isRunning ? "One thing at a time." : "Find your focus.")
                     .font(.system(.largeTitle, design: .serif))
                     .multilineTextAlignment(.center)
                 ZStack {
@@ -25,7 +25,7 @@ struct TimerView: View {
                     .accessibilityLabel(Text(timeAccessibilityLabel(store.secondsRemaining)))
                 }
 
-                Button(store.isRunning ? "End Session" : "Start Focus") {
+                Button(store.isRunning ? "End focus" : "Start focus") {
                     if store.isRunning {
                         store.send(.stopTapped)
                     } else {

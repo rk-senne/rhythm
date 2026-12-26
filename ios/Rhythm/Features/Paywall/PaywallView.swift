@@ -16,7 +16,7 @@ struct PaywallView: View {
                     .foregroundStyle(.yellow)
                 Text("Rhythm Pro")
                     .font(.system(.title, design: .serif))
-                Text("Unlock the full experience")
+                Text("Explore Rhythm Pro")
                     .foregroundStyle(.white.opacity(0.85))
             }
             .padding(.top, 40)
@@ -56,7 +56,7 @@ struct PaywallView: View {
                 .disabled(store.isPurchasing)
             }
 
-            Button("Restore Purchases") { store.send(.restoreTapped) }
+            Button("Restore purchases") { store.send(.restoreTapped) }
                 .font(.caption)
                 .foregroundStyle(.white.opacity(0.85))
         }

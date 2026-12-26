@@ -19,7 +19,7 @@ struct TimelineView: View {
                     }
                     .padding(.vertical, 12)
                     if store.cycles.isEmpty {
-                        ContentUnavailableView("No cycles yet", systemImage: "clock", description: Text("Start your first focus session"))
+                        ContentUnavailableView("No cycles yet", systemImage: "clock", description: Text("Start a focus session to build your history."))
                     } else {
                         ForEach(store.cycles) { cycle in
                             HStack {

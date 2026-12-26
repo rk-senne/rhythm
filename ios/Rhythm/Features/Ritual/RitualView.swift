@@ -155,7 +155,7 @@ struct HydrateView: View {
         VStack {
             Text("Hydrate")
                 .font(.system(.largeTitle, design: .serif))
-            Button(hydrated ? "💧 Logged" : "Tap to log water", action: onTap)
+            Button(hydrated ? "Water logged" : "Log water", action: onTap)
         }
     }
 }
@@ -169,7 +169,7 @@ struct JournalView: View {
         VStack(spacing: 16) {
             Text("Reflect")
                 .font(.largeTitle)
-            TextField("How was your focus?", text: $text, axis: .vertical)
+            TextField("How did that feel?", text: $text, axis: .vertical)
                 .textFieldStyle(.roundedBorder)
                 .lineLimit(3...6)
             MoodPickerView(selectedMood: selectedMood, onMoodSelected: onMoodSelected)

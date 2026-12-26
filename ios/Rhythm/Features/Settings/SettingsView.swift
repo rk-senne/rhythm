@@ -10,7 +10,7 @@ struct SettingsView: View {
                 Section {
                     VStack(alignment: .leading, spacing: 8) {
                         Image(systemName: "moon").font(.title)
-                        Text("Make it yours.").font(.system(.title, design: .serif))
+                        Text("Your preferences").font(.system(.title, design: .serif))
                         Text("A rhythm that fits your day.").foregroundStyle(.secondary)
                     }.padding(.vertical, 12)
                 }
