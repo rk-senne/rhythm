@@ -21,7 +21,10 @@ struct InsightsView: View {
                             
                         }
                     }
-                    if !store.loadFailed { LivingRhythmView(progress: store.livingRhythm) }
+                    if !store.loadFailed {
+                        RhythmHistoryView(intelligence: store.intelligence)
+                        LivingRhythmView(progress: store.livingRhythm)
+                    }
                 }.padding(24).frame(maxWidth: 900).frame(maxWidth: .infinity)
             }.navigationTitle("Insights").onAppear { store.send(.onAppear) }
         }

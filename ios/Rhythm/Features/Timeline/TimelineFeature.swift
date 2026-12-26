@@ -11,6 +11,7 @@ struct TimelineFeature {
         var streakMessage: String = ""
         var loadFailed = false
         var livingRhythm = LivingRhythm()
+        var intelligence = RhythmIntelligence(observations: [])
     }
 
     struct CycleItem: Equatable, Identifiable {
@@ -24,6 +25,7 @@ struct TimelineFeature {
         case onAppear
         case loadingFailed
         case progressLoaded(LivingRhythm)
+        case observationsLoaded(RhythmIntelligence)
         case loaded([CycleItem], GentleStreak, String)
     }
 
@@ -79,8 +81,12 @@ struct TimelineFeature {
                     let focusDates = try await dataClient.fetchAllFocusDates()
                     await send(.loaded(items, streak, message))
                     await send(.progressLoaded(LivingRhythm(focusDates: focusDates)))
+                    await send(.observationsLoaded(RhythmIntelligence(observations: recent.filter { $0.focusDuration > 0 && $0.startedAt >= start && $0.startedAt <= .now }.map { FocusObservation(startedAt: $0.startedAt, seconds: $0.focusDuration, recovered: $0.ritualCompleted) })))
                 } catch: { _, send in await send(.loadingFailed) }
 
+            case let .observationsLoaded(value):
+                state.intelligence = value
+                return .none
             case let .progressLoaded(progress):
                 state.livingRhythm = progress
                 return .none

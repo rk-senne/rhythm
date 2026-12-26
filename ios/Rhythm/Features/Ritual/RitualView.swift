@@ -65,85 +65,52 @@ struct RitualView: View {
 struct BreatheView: View {
     var onComplete: () -> Void = {}
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var phase: BreathePhase = .inhale
-    @State private var scale: CGFloat = 0.4
-    @State private var breathCount: Int = 0
-    private let totalBreaths = 4
-    private let breathDuration: Double = 4.0
-
-    enum BreathePhase { case inhale, exhale }
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var inhaling = true
+    @State private var expansion: CGFloat = 0.62
+    @State private var breathCount = 0
+    @State private var running = false
+    @State private var totalBreaths = 4
+    private let seconds = 4.0
 
     var body: some View {
-        VStack(spacing: 32) {
-            Text(breathCount == totalBreaths ? "Breathing complete" : phase == .inhale ? "Breathe in" : "Breathe out")
-                .font(.title2)
-                .foregroundStyle(.secondary)
-                .contentTransition(.opacity)
-                .animation(.easeInOut(duration: 0.3), value: phase)
-
-            ZStack {
-                Circle()
-                    .fill(.white.opacity(0.15))
-                    .frame(width: 220, height: 220)
-                Circle()
-                    .fill(.white.opacity(0.3))
-                    .frame(width: 220, height: 220)
-                    .scaleEffect(scale)
-                Circle()
-                    .fill(.white.gradient)
-                    .frame(width: 100, height: 100)
-                    .scaleEffect(scale)
+        VStack(spacing: 20) {
+            Text(breathCount == totalBreaths ? "Breathing complete" : !running ? "Breathe at your pace" : inhaling ? "Breathe in" : "Breathe out")
+                .font(.title2).multilineTextAlignment(.center)
+            BreathingBloom(expansion: reduceMotion ? 0.8 : expansion)
+            Text("\(breathCount) of \(totalBreaths) breaths").font(.subheadline)
+            Text("Keep each breath comfortable. Stop whenever you need.").font(.caption).multilineTextAlignment(.center)
+            if !running && breathCount == 0 {
+                Picker("Breaths", selection: $totalBreaths) {
+                    Text("4").tag(4); Text("6").tag(6); Text("8").tag(8)
+                }.pickerStyle(.segmented)
             }
-            .accessibilityHidden(true) // decorative; the phase text conveys state
-
-            Text("\(breathCount)/\(totalBreaths)")
-                .font(.caption)
-                .foregroundStyle(.tertiary)
+            Button(running ? "Pause breathing" : breathCount == totalBreaths ? "Breathe again" : breathCount == 0 ? "Begin breathing" : "Resume breathing") {
+                if running { running = false }
+                else {
+                    if breathCount == totalBreaths { breathCount = 0 }
+                    running = true
+                }
+            }.buttonStyle(.bordered).frame(minHeight: 44)
         }
-        .task {
-            breathCount = 0
-            for _ in 0..<totalBreaths {
+        .task(id: running) {
+            guard running else { return }
+            while breathCount < totalBreaths {
                 guard !Task.isCancelled else { return }
-                phase = .inhale
-                setScale(1)
-                do { try await Task.sleep(for: .seconds(breathDuration)) } catch { return }
-                phase = .exhale
-                setScale(0.4)
-                do { try await Task.sleep(for: .seconds(breathDuration)) } catch { return }
+                inhaling = true
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: seconds)) { expansion = 1 }
+                do { try await Task.sleep(for: .seconds(seconds)) } catch { return }
+                guard !Task.isCancelled else { return }
+                inhaling = false
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: seconds)) { expansion = 0.62 }
+                do { try await Task.sleep(for: .seconds(seconds)) } catch { return }
+                guard !Task.isCancelled else { return }
                 breathCount += 1
             }
+            running = false
             onComplete()
         }
-    }
-
-
-    // Animate the circle unless the user prefers reduced motion, in which case
-    // the breath is still guided by the phase text and haptics.
-    private func setScale(_ value: CGFloat) {
-        if reduceMotion {
-            scale = value
-        } else {
-            withAnimation(.easeInOut(duration: breathDuration)) { scale = value }
-        }
-    }
-
-}
-
-enum HapticEngine {
-    static func breatheIn() {
-        let gen = UIImpactFeedbackGenerator(style: .soft)
-        gen.impactOccurred(intensity: 0.4)
-        // Ramp up subtle taps during inhale
-        for i in 1...3 {
-            DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 1.0) {
-                gen.impactOccurred(intensity: CGFloat(i) * 0.2)
-            }
-        }
-    }
-
-    static func breatheOut() {
-        let gen = UIImpactFeedbackGenerator(style: .light)
-        gen.impactOccurred(intensity: 0.6)
+        .onChange(of: scenePhase) { _, phase in if phase != .active { running = false } }
     }
 }
 

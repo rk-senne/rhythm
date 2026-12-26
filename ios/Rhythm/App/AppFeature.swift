@@ -137,7 +137,7 @@ struct AppFeature {
                 return .none
 
             case let .prepareCycle(minutes):
-                guard state.timer.session == nil, [25,45,60,90,120].contains(minutes) else { return .none }
+                guard state.timer.session == nil, (5...120).contains(minutes) else { return .none }
                 state.timer.focusDuration = minutes * 60
                 state.settings.focusDurationMinutes = minutes
                 return .merge(.send(.settings(.save)), .send(.startCycleRequested))

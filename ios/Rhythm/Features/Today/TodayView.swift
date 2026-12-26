@@ -6,6 +6,8 @@ struct TodayView: View {
     @State private var preparing = false
     @State private var duration = 90
     @State private var showingRituals = false
+    @State private var lowEnergy = false
+    @State private var available = 60
     var body: some View {
         if store.timer.isRunning || store.timer.isPaused {
             TimerView(store: store.scope(state: \.timer, action: \.timer))
@@ -34,8 +36,15 @@ struct TodayView: View {
                         Form {
                             Section("Focus duration") {
                                 Picker("Minutes", selection: $duration) {
-                                    ForEach([25,45,60,90,120], id: \.self) { Text("\($0) min").tag($0) }
+                                    ForEach(Array(Set([25,45,60,90,120,duration])).sorted(), id: \.self) { Text("\($0) min").tag($0) }
                                 }
+                            }
+                            Section("Find a comfortable starting point") {
+                                Stepper("Available time: \(available) min", value: $available, in: 25...120, step: 5)
+                                Toggle("Keep it short today", isOn: $lowEnergy)
+                                let suggested = RhythmIntelligence.suggest(available: available, lowEnergy: lowEnergy, preferred: store.timeline.intelligence.medianMinutes)
+                                Button("Use \(suggested) minutes") { duration = suggested }
+                                Text("Based on available time and recorded duration, not a focus-quality prediction.").font(.caption)
                             }
                             Button("Start focus") {
                                 store.send(.prepareCycle(minutes: duration))
@@ -58,6 +67,8 @@ struct TodayView: View {
                 .disabled(store.timer.session != nil)
             Button("Customise session") {
                 duration = store.timer.focusDuration / 60
+                available = max(25, duration)
+                lowEnergy = false
                 preparing = true
             }.buttonStyle(.bordered)
                 .disabled(store.timer.session != nil)
