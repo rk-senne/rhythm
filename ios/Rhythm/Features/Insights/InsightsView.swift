@@ -18,9 +18,10 @@ struct InsightsView: View {
                             metric("Focus minutes", "\(store.cycles.reduce(0) { $0 + $1.duration } / 60)")
                             metric("Cycles", "\(store.cycles.count)")
                             metric("Recovery rituals", "\(store.cycles.filter { $0.ritualCompleted }.count)")
-                            metric("Current streak", "\(store.streak.current) days")
+                            
                         }
                     }
+                    if !store.loadFailed { LivingRhythmView(progress: store.livingRhythm) }
                 }.padding(24).frame(maxWidth: 900).frame(maxWidth: .infinity)
             }.navigationTitle("Insights").onAppear { store.send(.onAppear) }
         }

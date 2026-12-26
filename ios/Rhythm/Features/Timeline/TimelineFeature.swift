@@ -10,6 +10,7 @@ struct TimelineFeature {
         var streak = GentleStreak(current: 0, longest: 0, isActiveToday: false, atRisk: false)
         var streakMessage: String = ""
         var loadFailed = false
+        var livingRhythm = LivingRhythm()
     }
 
     struct CycleItem: Equatable, Identifiable {
@@ -22,6 +23,7 @@ struct TimelineFeature {
     enum Action {
         case onAppear
         case loadingFailed
+        case progressLoaded(LivingRhythm)
         case loaded([CycleItem], GentleStreak, String)
     }
 
@@ -74,9 +76,14 @@ struct TimelineFeature {
                     ))
                     WidgetCenter.shared.reloadAllTimelines()
 
+                    let focusDates = try await dataClient.fetchAllFocusDates()
                     await send(.loaded(items, streak, message))
+                    await send(.progressLoaded(LivingRhythm(focusDates: focusDates)))
                 } catch: { _, send in await send(.loadingFailed) }
 
+            case let .progressLoaded(progress):
+                state.livingRhythm = progress
+                return .none
             case .loadingFailed:
                 state.loadFailed = true
                 return .none

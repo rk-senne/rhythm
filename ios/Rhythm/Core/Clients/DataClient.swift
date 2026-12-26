@@ -8,6 +8,7 @@ struct DataClient {
     var saveCycle: @Sendable (UUID, Int, Bool) async throws -> Void = { _, _, _ in }
     var saveJournal: @Sendable (UUID, UUID, String, Mood?) async throws -> Void = { _, _, _, _ in }
     var saveHydration: @Sendable (UUID, UUID, Int) async throws -> Void = { _, _, _ in }
+    var fetchAllFocusDates: @Sendable () async throws -> [Date] = { [] }
     var fetchTodayCycles: @Sendable () async throws -> [Cycle] = { [] }
     var fetchRecentCycles: @Sendable (Int) async throws -> [Cycle] = { _ in [] }
 }
@@ -34,6 +35,7 @@ extension DataClient: DependencyKey {
             log.id = id
             try await DataStore.shared.save(log)
         },
+        fetchAllFocusDates: { try await DataStore.shared.fetchAllFocusDates() },
         fetchTodayCycles: {
             try await DataStore.shared.fetchTodayCycles()
         },
@@ -87,6 +89,11 @@ actor DataStore {
     func save(_ model: some PersistentModel) throws {
         modelContext.insert(model)
         try modelContext.save()
+    }
+
+    func fetchAllFocusDates() throws -> [Date] {
+        let predicate = #Predicate<Cycle> { $0.focusDuration > 0 }
+        return try modelContext.fetch(FetchDescriptor(predicate: predicate)).map(\.startedAt)
     }
 
     func fetchTodayCycles() throws -> [Cycle] {

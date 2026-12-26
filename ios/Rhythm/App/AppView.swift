@@ -52,7 +52,7 @@ struct AppView: View {
             get: { store.showRitual },
             set: { isPresented in if !isPresented { store.send(.ritualDismissed) } }
         )) {
-            RitualView(store: store.scope(state: \.ritual, action: \.ritual))
+            RitualView(store: store.scope(state: \.ritual, action: \.ritual), isSaving: store.isSaving, saveError: store.errorMessage)
                 .interactiveDismissDisabled()
         }
         .sheet(isPresented: Binding(

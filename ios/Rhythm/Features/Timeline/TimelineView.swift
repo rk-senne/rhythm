@@ -8,7 +8,7 @@ struct TimelineView: View {
         NavigationStack {
             List {
                 Section {
-                    StreakHeaderView(streak: store.streak, message: store.streakMessage)
+                    LivingRhythmView(progress: store.livingRhythm)
                 }
 
                 Section("Today") {

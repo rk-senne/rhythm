@@ -78,6 +78,7 @@ targets:
         NSMicrophoneUsageDescription: "Record a quick spoken reflection during your transition ritual."
         NSSpeechRecognitionUsageDescription: "Transcribe your spoken reflection on device."
         UIBackgroundModes:
+          - audio
           - processing
           - remote-notification
         BGTaskSchedulerPermittedIdentifiers:

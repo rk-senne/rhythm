@@ -3,6 +3,8 @@ import ComposableArchitecture
 
 struct RitualView: View {
     let store: StoreOf<RitualFeature>
+    var isSaving = false
+    var saveError: String? = nil
 
     private var atmosphere: RhythmAtmosphere {
         switch store.currentStep {
@@ -40,8 +42,11 @@ struct RitualView: View {
                         .font(.title)
                 }
 
+                if isSaving { ProgressView("Saving your cycle…") }
+                if saveError != nil { Text("Couldn’t save. Your focus record is pending. Try again.").font(.callout) }
                 Button(store.currentStep == .journal ? "Finish cycle" : store.currentStep == .complete ? "Return to today" : "Continue") { store.send(.nextStep) }
                     .buttonStyle(RhythmPill())
+                    .disabled(isSaving)
                 if store.currentStep != .complete {
                     Button("Skip remaining recovery") { store.send(.skipRecovery) }
                         .frame(minHeight: 44)
