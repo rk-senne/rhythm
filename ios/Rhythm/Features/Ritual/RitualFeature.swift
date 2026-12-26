@@ -28,9 +28,9 @@ struct RitualFeature {
                 case .breathe: state.currentStep = .hydrate
                 case .hydrate: state.currentStep = .journal
                 case .journal: state.currentStep = .complete
-                case .complete: break
+                case .complete: return .send(.completed)
                 }
-                return state.currentStep == .complete ? .send(.completed) : .none
+                return .none
             case .hydrateToggled:
                 state.hydrated.toggle()
                 return .none

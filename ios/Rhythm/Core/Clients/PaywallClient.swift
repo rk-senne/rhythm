@@ -64,8 +64,8 @@ private extension SubscriptionPeriod {
     var periodTitle: String {
         switch unit {
         case .month: return value == 1 ? "Monthly" : "\(value) months"
-        case .year: return "Yearly"
-        case .week: return "Weekly"
+        case .year: return value == 1 ? "Yearly" : "\(value) years"
+        case .week: return value == 1 ? "Weekly" : "\(value) weeks"
         default: return ""
         }
     }

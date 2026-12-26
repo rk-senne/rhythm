@@ -2,6 +2,7 @@ import SwiftUI
 import ComposableArchitecture
 
 struct OnboardingView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let store: StoreOf<OnboardingFeature>
 
     var body: some View {
@@ -37,13 +38,13 @@ struct OnboardingView: View {
             .foregroundStyle(.white)
             }
         }
-        .animation(.easeInOut, value: store.step)
+        .animation(reduceMotion ? nil : .easeInOut, value: store.step)
     }
 
     private var continueTitle: String {
         switch store.step {
-        case .welcome: return "Begin"
-        case .miniCycle: return "That's the rhythm"
+        case .welcome: return "Get started"
+        case .miniCycle: return "Continue"
         case .duration: return "Continue"
         case .notifications: return store.notificationsGranted ? "Continue" : "Not now"
         case .healthKit: return "Start using Rhythm"
@@ -107,7 +108,7 @@ struct OnboardingView: View {
                 .foregroundStyle(.white)
             Text("One gentle nudge")
                 .font(.system(.title, design: .serif))
-            Text("We'll send a single reminder when it's time to reset — never more. You can skip this.")
+            Text("Allow reminders for the end of a focus session. You can skip this.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.white.opacity(0.85))
             Button(store.notificationsGranted ? "Enabled ✓" : "Enable reminders") {
@@ -115,6 +116,9 @@ struct OnboardingView: View {
             }
             .buttonStyle(.bordered)
             .disabled(store.notificationsGranted)
+            if store.notificationsRequested && !store.notificationsGranted {
+                Text("Reminders are unavailable. You can continue or review permissions in iPhone Settings.").font(.caption)
+            }
         }
     }
 
@@ -133,6 +137,9 @@ struct OnboardingView: View {
             }
             .buttonStyle(.bordered)
             .disabled(store.healthKitGranted)
+            if store.healthKitRequested && !store.healthKitGranted {
+                Text("Apple Health is unavailable. You can continue without it.").font(.caption)
+            }
         }
     }
 }

@@ -40,7 +40,7 @@ struct RitualView: View {
                         .font(.title)
                 }
 
-                Button(store.currentStep == .complete ? "Done" : "Continue") { store.send(.nextStep) }
+                Button(store.currentStep == .journal ? "Finish cycle" : store.currentStep == .complete ? "Return to today" : "Continue") { store.send(.nextStep) }
                     .buttonStyle(RhythmPill())
             }
             .padding()
@@ -65,7 +65,7 @@ struct BreatheView: View {
 
     var body: some View {
         VStack(spacing: 32) {
-            Text(phase == .inhale ? "Breathe in" : "Breathe out")
+            Text(breathCount == totalBreaths ? "Breathing complete" : phase == .inhale ? "Breathe in" : "Breathe out")
                 .font(.title2)
                 .foregroundStyle(.secondary)
                 .contentTransition(.opacity)
@@ -90,13 +90,21 @@ struct BreatheView: View {
                 .font(.caption)
                 .foregroundStyle(.tertiary)
         }
-        .onAppear { startBreathing() }
+        .task {
+            breathCount = 0
+            for _ in 0..<totalBreaths {
+                guard !Task.isCancelled else { return }
+                phase = .inhale
+                setScale(1)
+                do { try await Task.sleep(for: .seconds(breathDuration)) } catch { return }
+                phase = .exhale
+                setScale(0.4)
+                do { try await Task.sleep(for: .seconds(breathDuration)) } catch { return }
+                breathCount += 1
+            }
+        }
     }
 
-    private func startBreathing() {
-        breathCount = 0
-        inhale()
-    }
 
     // Animate the circle unless the user prefers reduced motion, in which case
     // the breath is still guided by the phase text and haptics.
@@ -108,25 +116,6 @@ struct BreatheView: View {
         }
     }
 
-    private func inhale() {
-        guard breathCount < totalBreaths else { return }
-        phase = .inhale
-        HapticEngine.breatheIn()
-        setScale(1.0)
-        DispatchQueue.main.asyncAfter(deadline: .now() + breathDuration) {
-            exhale()
-        }
-    }
-
-    private func exhale() {
-        phase = .exhale
-        HapticEngine.breatheOut()
-        setScale(0.4)
-        DispatchQueue.main.asyncAfter(deadline: .now() + breathDuration) {
-            breathCount += 1
-            inhale()
-        }
-    }
 }
 
 enum HapticEngine {
@@ -155,7 +144,7 @@ struct HydrateView: View {
         VStack {
             Text("Hydrate")
                 .font(.system(.largeTitle, design: .serif))
-            Button(hydrated ? "Water logged" : "Log water", action: onTap)
+            Button(hydrated ? "Undo water log" : "Log 250 ml", action: onTap)
         }
     }
 }
@@ -169,7 +158,9 @@ struct JournalView: View {
         VStack(spacing: 16) {
             Text("Reflect")
                 .font(.largeTitle)
+            Text("Reflection (optional)").font(.subheadline)
             TextField("How did that feel?", text: $text, axis: .vertical)
+                .accessibilityLabel("Reflection (optional)")
                 .textFieldStyle(.roundedBorder)
                 .lineLimit(3...6)
             MoodPickerView(selectedMood: selectedMood, onMoodSelected: onMoodSelected)

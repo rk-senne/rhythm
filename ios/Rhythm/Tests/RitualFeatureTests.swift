@@ -11,7 +11,8 @@ final class RitualFeatureTests: XCTestCase {
         await store.send(.nextStep) { $0.currentStep = .hydrate }
         await store.send(.nextStep) { $0.currentStep = .journal }
         await store.send(.nextStep) { $0.currentStep = .complete }
-        await store.receive(\.completed) // reaching .complete emits .completed
+        await store.send(.nextStep)
+        await store.receive(\.completed)
     }
 
     func testHydrateToggles() async {

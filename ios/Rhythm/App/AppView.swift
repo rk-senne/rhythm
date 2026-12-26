@@ -26,9 +26,9 @@ struct AppView: View {
             ),
             presenting: store.errorMessage
         ) { _ in
-            Button("OK", role: .cancel) { store.send(.errorDismissed) }
+            Button("Close", role: .cancel) { store.send(.errorDismissed) }
         } message: { message in
-            Text(message)
+            Text("Some cycle details may not have been saved. Check Cycles before starting again.")
         }
     }
 

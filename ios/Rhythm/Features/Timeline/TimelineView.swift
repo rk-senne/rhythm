@@ -18,7 +18,10 @@ struct TimelineView: View {
                         Text("\(store.cycles.reduce(0) { $0 + $1.duration } / 60) minutes of focus").font(.subheadline)
                     }
                     .padding(.vertical, 12)
-                    if store.cycles.isEmpty {
+                    if store.loadFailed {
+                        Text("Couldn’t refresh cycles.")
+                        Button("Try again") { store.send(.onAppear) }
+                    } else if store.cycles.isEmpty {
                         ContentUnavailableView("No cycles yet", systemImage: "clock", description: Text("Start a focus session to build your history."))
                     } else {
                         ForEach(store.cycles) { cycle in
@@ -33,6 +36,7 @@ struct TimelineView: View {
                                 if cycle.ritualCompleted {
                                     Image(systemName: "checkmark.circle.fill")
                                         .foregroundStyle(.green)
+                                        .accessibilityLabel("Recovery completed")
                                 }
                             }
                         }

@@ -24,6 +24,8 @@ struct OnboardingFeature {
         var step: Step = .welcome
         var selectedDuration: Int = 90
         var notificationsGranted: Bool = false
+        var notificationsRequested = false
+        var healthKitRequested = false
         var healthKitGranted: Bool = false
     }
 
@@ -65,9 +67,12 @@ struct OnboardingFeature {
                 return .run { send in
                     let granted = try await notificationClient.requestAuthorization()
                     await send(.notificationsResult(granted))
+                } catch: { _, send in
+                    await send(.notificationsResult(false))
                 }
             case let .notificationsResult(granted):
                 state.notificationsGranted = granted
+                state.notificationsRequested = true
                 return .none
 
             case .requestHealthKit:
@@ -79,6 +84,7 @@ struct OnboardingFeature {
                 }
             case let .healthKitResult(granted):
                 state.healthKitGranted = granted
+                state.healthKitRequested = true
                 return .none
 
             case let .durationSelected(mins):

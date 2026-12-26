@@ -9,6 +9,7 @@ struct TimelineFeature {
         var cycles: [CycleItem] = []
         var streak = GentleStreak(current: 0, longest: 0, isActiveToday: false, atRisk: false)
         var streakMessage: String = ""
+        var loadFailed = false
     }
 
     struct CycleItem: Equatable, Identifiable {
@@ -20,6 +21,7 @@ struct TimelineFeature {
 
     enum Action {
         case onAppear
+        case loadingFailed
         case loaded([CycleItem], GentleStreak, String)
     }
 
@@ -73,9 +75,13 @@ struct TimelineFeature {
                     WidgetCenter.shared.reloadAllTimelines()
 
                     await send(.loaded(items, streak, message))
-                }
+                } catch: { _, send in await send(.loadingFailed) }
 
+            case .loadingFailed:
+                state.loadFailed = true
+                return .none
             case let .loaded(items, streak, message):
+                state.loadFailed = false
                 state.cycles = items
                 state.streak = streak
                 state.streakMessage = message

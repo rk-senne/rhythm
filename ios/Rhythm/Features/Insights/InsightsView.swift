@@ -7,8 +7,11 @@ struct InsightsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     Text("Notice your rhythm.").font(.system(.largeTitle, design: .serif))
-                    Text("Today's recorded activity").foregroundStyle(.secondary)
-                    if store.cycles.isEmpty {
+                    Text("Today’s activity and current streak").foregroundStyle(.secondary)
+                    if store.loadFailed {
+                        Text("Couldn’t refresh insights.")
+                        Button("Try again") { store.send(.onAppear) }
+                    } else if store.cycles.isEmpty {
                         ContentUnavailableView("No insights yet", systemImage: "leaf", description: Text("Complete a focus cycle to see your progress."))
                     } else {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 150))], spacing: 16) {

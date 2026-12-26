@@ -5,7 +5,6 @@ struct TodayView: View {
     let store: StoreOf<AppFeature>
     @State private var preparing = false
     @State private var duration = 90
-    @State private var intention = ""
     @State private var showingRituals = false
     var body: some View {
         if store.timer.isRunning {
@@ -38,9 +37,6 @@ struct TodayView: View {
                                     ForEach([25,45,60,90,120], id: \.self) { Text("\($0) min").tag($0) }
                                 }
                             }
-                            Section("Intention (optional)") {
-                                TextField("What will you focus on?", text: $intention, axis: .vertical)
-                            }
                             Button("Start focus") {
                                 store.send(.prepareCycle(minutes: duration))
                                 preparing = false
@@ -59,7 +55,6 @@ struct TodayView: View {
             Text("\(store.timer.focusDuration / 60) minutes").font(.system(.largeTitle, design: .serif))
             Button("Prepare to focus") {
                 duration = store.timer.focusDuration / 60
-                intention = ""
                 preparing = true
             }.buttonStyle(RhythmPill())
         }.padding(24).frame(minWidth: 260, maxWidth: .infinity, alignment: .leading)
@@ -95,12 +90,12 @@ struct StandaloneRitualsView: View {
                         Button("Undo 250 ml") { hydration = max(0, hydration - 250) }.disabled(hydration == 0)
                     } else {
                         Text("What is on your mind?").font(.system(.title, design: .serif))
-                        TextEditor(text: $reflection).frame(minHeight: 180).border(.secondary.opacity(0.3))
+                        TextEditor(text: $reflection).accessibilityLabel("Reflection draft").frame(minHeight: 180).border(.secondary.opacity(0.3))
                         Text("Your draft stays on this device.").font(.caption)
                     }
                 }.padding(24).frame(maxWidth: 600).frame(maxWidth: .infinity)
             }.navigationTitle("Rituals")
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Close rituals") { dismiss() } } }
         }
     }
 }
