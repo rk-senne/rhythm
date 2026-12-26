@@ -13,7 +13,10 @@ struct AppView: View {
                 mainTabs
             }
         }
-        .task { store.send(.timer(.restore)) }
+        .task {
+            store.send(.timer(.restore))
+            if store.onboarding == nil { store.send(.settings(.onAppear)) }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 store.send(.appBecameActive)

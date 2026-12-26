@@ -42,6 +42,7 @@ struct RitualView: View {
                         .font(.title)
                 }
 
+                if store.draftSaveFailed { Text("Couldn’t save your recovery draft. Finish the cycle before closing Rhythm.").font(.caption) }
                 if isSaving { ProgressView("Saving your cycle…") }
                 if saveError != nil { Text("Couldn’t save. Your focus record is pending. Try again.").font(.callout) }
                 Button(store.currentStep == .journal ? "Finish cycle" : store.currentStep == .complete ? "Return to today" : "Continue") { store.send(.nextStep) }

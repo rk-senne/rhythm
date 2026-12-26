@@ -43,6 +43,7 @@ struct AppFeature {
     }
 
     @Dependency(\.dataClient) var dataClient
+    @Dependency(\.recoveryDraftClient) var draftClient
     @Dependency(\.syncClient) var syncClient
     @Dependency(\.keychainClient) var keychainClient
     @Dependency(\.healthKitClient) var healthKitClient
@@ -76,6 +77,13 @@ struct AppFeature {
                       !state.showRitual, !state.isSaving else { return .none }
                 state.showRitual = true
                 state.currentCycleId = session.id
+                if let draft = draftClient.load(), draft.sessionID == session.id {
+                    state.ritual.currentStep = RitualFeature.Step(rawValue: draft.step) ?? .breathe
+                    state.ritual.hydrated = draft.hydrated
+                    state.ritual.didBreathe = draft.didBreathe
+                    state.ritual.journalText = draft.journal
+                    state.ritual.mood = draft.mood.flatMap(Mood.init(rawValue:))
+                }
                 return .none
 
             case .ritual(.completed), .retrySave:
@@ -94,7 +102,15 @@ struct AppFeature {
                     await send(.saveFailed(error.localizedDescription))
                 }
 
+            case .ritual:
+                guard let id = state.currentCycleId else { return .none }
+                let draft = RecoveryDraft(sessionID: id, step: state.ritual.currentStep.rawValue, hydrated: state.ritual.hydrated, didBreathe: state.ritual.didBreathe, journal: state.ritual.journalText, mood: state.ritual.mood?.rawValue)
+                do { try draftClient.save(draft); state.ritual.draftSaveFailed = false }
+                catch { state.ritual.draftSaveFailed = true }
+                return .none
+
             case .cycleSaved:
+                try? draftClient.save(nil)
                 state.isSaving = false
                 state.showRitual = false
                 state.currentCycleId = nil
@@ -108,7 +124,7 @@ struct AppFeature {
 
             case .appBecameActive:
                 // V1 is local-first; no purchase SDK or network sync at launch.
-                return .send(.timeline(.onAppear))
+                return .merge(.send(.timeline(.onAppear)), .send(.settings(.onAppear)))
 
             case .syncCompleted:
                 return .send(.timeline(.onAppear))
@@ -122,10 +138,10 @@ struct AppFeature {
                 state.timer.focusDuration = focusDuration * 60
                 state.settings.focusDurationMinutes = focusDuration
                 state.onboarding = nil
-                return .run { _ in
+                return .merge(.send(.settings(.save)), .run { _ in
                     OnboardingStatus.markComplete()
                     telemetry.track(.onboardingCompleted)
-                }
+                })
 
             case .onboarding:
                 return .none

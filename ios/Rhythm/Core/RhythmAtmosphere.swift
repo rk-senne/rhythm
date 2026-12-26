@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 enum RhythmAtmosphere: String {
     case ember, porcelain, eucalyptus, stillwater, dusk, solstice
@@ -19,6 +20,11 @@ struct RhythmBackdrop: View {
         GeometryReader { proxy in
             ZStack {
                 LinearGradient(colors: stage.colors, startPoint: .bottomLeading, endPoint: .topTrailing)
+                if let photo = UIImage(named: "rhythm-" + stage.rawValue) {
+                    Image(uiImage: photo).resizable().scaledToFill()
+                        .frame(width: proxy.size.width, height: proxy.size.height).clipped()
+                        .overlay(.black.opacity(0.34))
+                }
                 Canvas { context, size in
                     for index in 0..<18 {
                         let i = CGFloat(index)

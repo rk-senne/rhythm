@@ -2,7 +2,7 @@ import ComposableArchitecture
 
 @Reducer
 struct RitualFeature {
-    enum Step: Equatable { case breathe, hydrate, journal, complete }
+    enum Step: String, Equatable { case breathe, hydrate, journal, complete }
 
     @ObservableState
     struct State: Equatable {
@@ -11,6 +11,7 @@ struct RitualFeature {
         var didBreathe = false
         var journalText: String = ""
         var mood: Mood?
+        var draftSaveFailed = false
     }
 
     enum Action {
